@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FraudShield AI | Financial risk monitoring</title>
+<link rel="stylesheet" href="/assets/styles.css">
+<script src="/assets/app.js" type="module"></script>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <a href="#" class="brand"><span class="brand-mark">FS</span><span>FraudShield<span class="brand-ai"> AI</span><small>Risk monitoring</small></span></a>
+    <nav aria-label="Main navigation">
+      <span class="nav-label">WORKSPACE</span>
+      <button class="nav-link active" data-view="overview"><span class="nav-symbol">▦</span> Overview</button>
+      <button class="nav-link" data-view="transactions"><span class="nav-symbol">↔</span> Transactions</button>
+      <button class="nav-link" data-view="alerts"><span class="nav-symbol">△</span> Alert queue <span id="nav-count" class="nav-count">—</span></button>
+      <button class="nav-link" data-view="models"><span class="nav-symbol">◈</span> Model performance</button>
+    </nav>
+    <div class="sidebar-bottom"><div class="demo-indicator"><span class="dot amber"></span><span>Local demo workspace<small>Synthetic data only</small></span></div><a href="/docs" target="_blank" rel="noopener">API documentation ↗</a></div>
+  </aside>
+  <main class="main">
+    <header class="top"><div><div class="eyebrow" id="breadcrumb">Operations / Overview</div><h1 id="heading">Risk overview</h1></div><div class="server"><span class="dot" id="server-dot"></span><span id="server-label">Connecting...</span></div></header>
+    <div id="error" class="error" hidden role="alert"></div>
+    <div class="toolbar"><div><p id="subtitle">Monitor simulated payments and investigate potentially suspicious activity.</p><div class="last-update" id="last-update">Waiting for server</div></div><div class="actions"><button class="btn secondary" id="export">↓ Export CSV</button><button class="btn primary" id="new-txn">+ New transaction</button></div></div>
+    <section id="overview">
+      <div class="kpis" aria-label="Transaction statistics">
+        <article class="metric"><div class="metric-label">Total transactions <span>↔</span></div><strong id="metric-total">—</strong><small>All recorded payments</small></article>
+        <article class="metric"><div class="metric-label">Flagged transactions <span>△</span></div><strong id="metric-flagged" class="orange">—</strong><small id="metric-rate">Awaiting data</small></article>
+        <article class="metric"><div class="metric-label">Pending alerts <span>◉</span></div><strong id="metric-pending">—</strong><small>Awaiting investigation</small></article>
+        <article class="metric"><div class="metric-label">Flagged value <span>₹</span></div><strong id="metric-value">—</strong><small>Potential exposure, not actual loss</small></article>
+      </div>
+      <section class="simulation panel"><div><h2><span class="dot" id="sim-dot"></span> Transaction simulator</h2><p>Stream fictional payments into the fraud detection engine.</p></div><div class="simulation-buttons"><label for="sim-mode">Scenario</label><select id="sim-mode"><option value="mixed">Mixed activity</option><option value="normal">Typical traffic</option><option value="suspicious">Unusual activity</option></select><button class="btn secondary" id="sim-once">+ Generate 5</button><button class="btn primary" id="sim-start">▶ Start stream</button></div></section>
+      <div class="charts">
+        <section class="panel chart-panel"><div class="section-heading"><div><h2>Transaction activity</h2><p>Last 24 hours · UTC</p></div><div class="legend"><span><i class="legend-dot blue"></i>Total</span><span><i class="legend-dot orange-bg"></i>Flagged</span></div></div><div id="activity-chart" class="activity-chart" aria-label="Transaction activity bar chart"></div><div class="chart-axis" id="chart-axis"></div></section>
+        <section class="panel chart-panel"><div class="section-heading"><div><h2>Payment channels</h2><p>Flagged share by channel</p></div></div><div id="channel-chart" class="channels"></div></section>
+      </div>
+    </section>
+    <section class="panel table-panel" id="transactions-panel">
+      <div class="section-heading"><div><h2 id="table-heading">Recent transactions</h2><p id="table-caption">Select any payment to inspect its risk score and drivers.</p></div><span class="status-pill" id="table-count">—</span></div>
+      <div class="filters"><input id="search" type="search" placeholder="Search ID, customer, merchant..." aria-label="Search transactions"><select id="status-filter" aria-label="Risk status"><option value="all">All transactions</option><option value="flagged">Flagged</option><option value="pending">Pending alerts</option><option value="cleared">Not flagged</option><option value="reviewed">Reviewed</option></select><select id="channel-filter" aria-label="Payment channel"><option value="">All channels</option><option>UPI</option><option>Credit Card</option><option>Debit Card</option><option>Net Banking</option></select></div>
+      <div class="table-wrap"><table><thead><tr><th>Transaction / Customer</th><th>Channel</th><th>Amount</th><th>Risk score</th><th>Review status</th><th>Time</th><th><span class="sr-only">Inspect</span></th></tr></thead><tbody id="txn-body"><tr><td colspan="7">Loading transactions...</td></tr></tbody></table></div>
+      <div class="pagination"><span id="range"></span><div><button class="btn secondary small" id="prev">‹ Previous</button><button class="btn secondary small" id="next">Next ›</button></div></div>
+    </section>
+    <section id="models" hidden>
+      <div class="panel model-summary" id="model-summary"></div>
+      <div id="model-cards" class="model-cards"></div>
+      <section class="panel model-note"><h2>How to interpret these metrics</h2><p>Precision is the share of flagged examples actually labelled fraud; recall is the share of synthetic fraud detected. PR-AUC (average precision) summarizes precision and recall across thresholds, and is useful for imbalanced datasets. These are held-out synthetic-data results, not validated production performance. Scores are uncalibrated, review decisions do not retrain the model, and Isolation Forest is a separate anomaly signal.</p></section>
+    </section>
+    <footer>FraudShield AI · Local portfolio project · No financial accounts or live payment integrations</footer>
+  </main>
+</div>
+<dialog id="detail-dialog"><div class="dialog-header"><div><div class="eyebrow">TRANSACTION INVESTIGATION</div><h2 id="detail-title">Transaction details</h2></div><button class="close-btn" data-close="detail-dialog" aria-label="Close">×</button></div><div id="detail-content"></div></dialog>
+<dialog id="new-dialog"><div class="dialog-header"><div><div class="eyebrow">DEMO TRANSACTION</div><h2>Score a payment</h2></div><button class="close-btn" data-close="new-dialog" aria-label="Close">×</button></div>
+<form id="txn-form"><div class="form-grid">
+  <label>Customer ID<input name="customer_id" value="CUST-DEMO" required pattern="[a-zA-Z0-9_\-]+" maxlength="40"></label>
+  <label>Amount (₹)<input name="amount" type="number" min=".01" max="5000000" step=".01" value="1500" required></label>
+  <label>Payment channel<select name="channel"><option>UPI</option><option>Credit Card</option><option>Debit Card</option><option>Net Banking</option></select></label>
+  <label>Merchant type<select name="merchant"><option>Retail</option><option>Travel</option><option>Food</option><option>Digital Services</option><option>Utilities</option><option>Other</option></select></label>
+  <label>Transactions in last hour<input name="transactions_1h" type="number" min="0" max="1000" value="2" required></label>
+  <label>Distance from usual location (km)<input name="distance_km" type="number" min="0" max="20000" step=".1" value="12" required></label>
+  <label>Failed authentication attempts<input name="failed_attempts" type="number" min="0" max="100" value="0" required></label>
+  <label>Account age (days)<input name="account_age_days" type="number" min="0" max="36500" value="365" required></label>
+  <label>Transaction hour (0–23)<input name="hour" type="number" min="0" max="23" value="14" required></label>
+  <div class="check-group"><label><input type="checkbox" name="new_device"> New device</label><label><input type="checkbox" name="international"> International payment</label></div>
+</div><p class="form-note">Use fictional account identifiers only. The result is a simulated risk assessment, not a banking decision.</p><div class="dialog-actions"><button type="button" class="btn secondary" data-close="new-dialog">Cancel</button><button type="submit" class="btn primary" id="submit-txn">Analyze transaction</button></div></form></dialog>
+<div id="toast" class="toast" role="status" hidden></div>
+</body></html>

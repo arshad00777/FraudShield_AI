@@ -1,0 +1,11 @@
+services:
+  fraudshield:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      FRAUD_DB_PATH: /storage/fraudshield.db
+    volumes:
+      - fraudshield-data:/storage
+volumes:
+  fraudshield-data:
